@@ -40,16 +40,9 @@
  */
 #define TXD BIT2
 
-/**
- * Callback handler for receive
- */
-void (*uart_rx_isr_ptr) (unsigned char c);
-
 void
 uart_init (void)
 {
-    uart_set_rx_isr_ptr (0L);
-
     P1SEL  = RXD + TXD;
     P1SEL2 = RXD + TXD;
     UCA0CTL1 |= UCSSEL_2; // SMCLK
@@ -58,12 +51,6 @@ uart_init (void)
     UCA0MCTL = UCBRS0;    // Modulation UCBRSx = 1
     UCA0CTL1 &= ~UCSWRST; // Initialize USCI state machine
     IE2 |= UCA0RXIE;      // Enable USCI_A0 RX interrupt
-}
-
-void
-uart_set_rx_isr_ptr (void (*isr_ptr) (unsigned char c))
-{
-    uart_rx_isr_ptr = isr_ptr;
 }
 
 unsigned char
@@ -87,12 +74,4 @@ uart_puts (const char *str)
 {
     while (*str)
         uart_putc (*str++);
-}
-
-interrupt (USCIAB0RX_VECTOR) USCI0RX_ISR (void)
-{
-    if (uart_rx_isr_ptr != 0L)
-        {
-            (uart_rx_isr_ptr) (UCA0RXBUF);
-        }
 }
