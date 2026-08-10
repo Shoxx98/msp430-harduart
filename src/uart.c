@@ -46,6 +46,8 @@ uart_init (void)
     P1SEL  = RXD + TXD;
     P1SEL2 = RXD + TXD;
     UCA0CTL1 |= UCSSEL_2; // SMCLK
+    BCSCTL1  = CALBC1_1MHZ;
+    DCOCTL   = CALDCO_1MHZ;
     UCA0BR0  = 104;       // 1MHz 9600
     UCA0BR1  = 0;         // 1MHz 9600
     UCA0MCTL = UCBRS0;    // Modulation UCBRSx = 1
