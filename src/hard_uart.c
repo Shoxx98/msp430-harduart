@@ -28,7 +28,7 @@
 #include <legacymsp430.h>
 #include <msp430.h>
 
-#include "uart.h"
+#include "hard_uart.h"
 
 /**
  * Receive Data (RXD) at P1.1

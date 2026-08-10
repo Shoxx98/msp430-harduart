@@ -33,6 +33,7 @@
  * Initialize soft UART
  */
 void uart_init (void);
+#warning "hard_uart"
 
 /**
  * Read one character from UART blocking.
