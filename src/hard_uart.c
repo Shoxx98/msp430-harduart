@@ -59,10 +59,10 @@ hard_uart_init (void)
     UCA0CTL0  = 0;
     UCA0ABCTL = 0;
 
-    uint16_t UCBR0_val = 312;
+    uint16_t UCBR0_val = 214;
     UCA0BR0            = UCBR0_val & 0x00ff;
     UCA0BR1            = (UCBR0_val & 0xff00) >> 8;
-    UCA0MCTL           = UCBRS2;
+    UCA0MCTL           = UCBRS1;
 
     // Запустить таймер.
     UCA0CTL1 &= ~UCSWRST;
