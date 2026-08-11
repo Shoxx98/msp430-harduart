@@ -27,8 +27,10 @@
 
 #include <legacymsp430.h>
 #include <msp430.h>
+#include <stdint.h>
 
 #include "hard_uart.h"
+#include "msp430g2553.h"
 
 /**
  * Receive Data (RXD) at P1.1
@@ -41,22 +43,34 @@
 #define TXD BIT2
 
 void
-uart_init (void)
+hard_uart_init (void)
 {
-    P1SEL  = RXD + TXD;
-    P1SEL2 = RXD + TXD;
-    UCA0CTL1 |= UCSSEL_2; // SMCLK
-    BCSCTL1  = CALBC1_1MHZ;
-    DCOCTL   = CALDCO_1MHZ;
-    UCA0BR0  = 104;       // 1MHz 9600
-    UCA0BR1  = 0;         // 1MHz 9600
-    UCA0MCTL = UCBRS0;    // Modulation UCBRSx = 1
-    UCA0CTL1 &= ~UCSWRST; // Initialize USCI state machine
-    IE2 |= UCA0RXIE;      // Enable USCI_A0 RX interrupt
+    P1SEL   = RXD + TXD;
+    P1SEL2  = RXD + TXD;
+    BCSCTL1 = CALBC1_12MHZ;
+    DCOCTL  = CALDCO_12MHZ;
+
+    // As said in 15.3.1 of holy user guide,
+    // before initialization of USCI we must reset it.
+    UCA0CTL1 = UCSWRST;
+
+    UCA0CTL1 |= UCSSEL_2;
+
+    UCA0CTL0  = 0;
+    UCA0ABCTL = 0;
+
+    uint16_t UCBR0_val = 1250;
+    UCA0BR0            = UCBR0_val & 0x00ff;
+    UCA0BR1            = (UCBR0_val & 0xff00) >> 8;
+    UCA0MCTL           = UCBRS0;
+
+    // Запустить таймер.
+    UCA0CTL1 &= ~UCSWRST;
+    IE2 |= UCA0TXIE;
 }
 
 unsigned char
-uart_getc ()
+hard_uart_getc ()
 {
     while (!(IFG2 & UCA0RXIFG))
         ; // USCI_A0 RX buffer ready?
@@ -64,7 +78,7 @@ uart_getc ()
 }
 
 void
-uart_putc (unsigned char c)
+hard_uart_putc (unsigned char c)
 {
     while (!(IFG2 & UCA0TXIFG))
         ;          // USCI_A0 TX buffer ready?
@@ -72,8 +86,8 @@ uart_putc (unsigned char c)
 }
 
 void
-uart_puts (const char *str)
+hard_uart_puts (const char *str)
 {
     while (*str)
-        uart_putc (*str++);
+        hard_uart_putc (*str++);
 }

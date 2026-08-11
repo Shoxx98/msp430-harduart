@@ -26,34 +26,33 @@
  *
  *****************************************************************************/
 
-#ifndef __UART_H
-#define __UART_H
+#ifndef __HARD_UART_H
+#define __HARD_UART_H
 
 /**
  * Initialize soft UART
  */
-void uart_init (void);
-#warning "hard_uart"
+void hard_uart_init (void);
 
 /**
  * Read one character from UART blocking.
  *
  * @return	character received
  */
-unsigned char uart_getc ();
+unsigned char hard_uart_getc ();
 
 /**
  * Write one chracter to the UART blocking.
  *
  * @param[in]	*c	the character to write
  */
-void uart_putc (unsigned char c);
+void hard_uart_putc (unsigned char c);
 
 /**
  * Write string to the UART blocking.
  *
  * @param[in]	*str	the 0 terminated string to write
  */
-void uart_puts (const char *str);
+void hard_uart_puts (const char *str);
 
 #endif
