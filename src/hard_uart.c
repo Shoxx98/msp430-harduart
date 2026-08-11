@@ -47,8 +47,8 @@ hard_uart_init (void)
 {
     P1SEL   = RXD + TXD;
     P1SEL2  = RXD + TXD;
-    BCSCTL1 = CALBC1_16MHZ;
-    DCOCTL  = CALDCO_16MHZ;
+    BCSCTL1 = CALBC1_12MHZ;
+    DCOCTL  = CALDCO_12MHZ;
 
     // As said in 15.3.1 of holy user guide,
     // before initialization of USCI we must reset it.
@@ -59,10 +59,10 @@ hard_uart_init (void)
     UCA0CTL0  = 0;
     UCA0ABCTL = 0;
 
-    uint16_t UCBR0_val = 125;
+    uint16_t UCBR0_val = 3;
     UCA0BR0            = UCBR0_val & 0x00ff;
     UCA0BR1            = (UCBR0_val & 0xff00) >> 8;
-    UCA0MCTL           = 0;
+    UCA0MCTL           = UCBRF2 | UCOS16;
 
     // Запустить таймер.
     UCA0CTL1 &= ~UCSWRST;
