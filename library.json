@@ -2,5 +2,10 @@
     "name": "hard-uart",
     "version": "0.0.1",
     "description": "temp",
-    "keywords": "uart"
+    "keywords": "uart",
+    "dependencies":
+    {
+        "errors" : "0.0.1",
+        "baud_rates" : "0.0.1"
+    }
 }

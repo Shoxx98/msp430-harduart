@@ -28,11 +28,13 @@
 
 #ifndef __HARD_UART_H
 #define __HARD_UART_H
+#include <baud_rates.h>
+#include <error.h>
 
 /**
  * Initialize soft UART
  */
-void hard_uart_init (void);
+error_t hard_uart_init (enum baud_rates br);
 
 /**
  * Read one character from UART blocking.

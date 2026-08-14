@@ -29,8 +29,8 @@
 #include <msp430.h>
 #include <stdint.h>
 
+#include "error.h"
 #include "hard_uart.h"
-#include "msp430g2553.h"
 
 /**
  * Receive Data (RXD) at P1.1
@@ -42,13 +42,30 @@
  */
 #define TXD BIT2
 
-void
-hard_uart_init (void)
+error_t
+hard_uart_init (enum baud_rates br)
 {
-    P1SEL   = RXD + TXD;
-    P1SEL2  = RXD + TXD;
-    BCSCTL1 = CALBC1_12MHZ;
-    DCOCTL  = CALDCO_12MHZ;
+    P1SEL  = RXD + TXD;
+    P1SEL2 = RXD + TXD;
+    switch (br)
+        {
+        case BAUD_9600:
+        case BAUD_38400:
+        case BAUD_56000:
+        case BAUD_19200_UCOS:
+        case BAUD_230400:
+            BCSCTL1 = CALBC1_12MHZ;
+            DCOCTL  = CALDCO_12MHZ;
+            break;
+        case BAUD_115200:
+        case BAUD_115200_UCOS:
+        case BAUD_128000:
+            BCSCTL1 = CALBC1_16MHZ;
+            DCOCTL  = CALDCO_16MHZ;
+            break;
+        default:
+            return ERR_CONFIG_ILLEGAL;
+        }
 
     // As said in 15.3.1 of holy user guide,
     // before initialization of USCI we must reset it.
@@ -59,14 +76,51 @@ hard_uart_init (void)
     UCA0CTL0  = 0;
     UCA0ABCTL = 0;
 
-    uint16_t UCBR0_val = 39;
-    UCA0BR0            = UCBR0_val & 0x00ff;
-    UCA0BR1            = (UCBR0_val & 0xff00) >> 8;
-    UCA0MCTL           = UCBRF0 | UCOS16;
+    uint16_t UCBR0_val;
+    switch (br)
+        {
+        case BAUD_9600:
+            UCBR0_val = 1250;
+            UCA0MCTL  = 0;
+            break;
+        case BAUD_38400:
+            UCBR0_val = 312;
+            UCA0MCTL  = UCBRS2;
+            break;
+        case BAUD_56000:
+            UCBR0_val = 214;
+            UCA0MCTL  = UCBRS1;
+            break;
+        case BAUD_19200_UCOS:
+            UCBR0_val = 39;
+            UCA0MCTL  = UCBRF0 | UCOS16;
+            break;
+        case BAUD_115200:
+            UCBR0_val = 138;
+            UCA0MCTL  = UCBRS0 | UCBRS1 | UCBRS2;
+            break;
+        case BAUD_115200_UCOS:
+            UCBR0_val = 8;
+            UCA0MCTL  = UCBRF0 | UCBRF1 | UCBRF3 | UCOS16;
+            break;
+        case BAUD_128000:
+            UCBR0_val = 125;
+            UCA0MCTL  = 0;
+            break;
+        case BAUD_230400:
+            UCBR0_val = 3;
+            UCA0MCTL  = UCBRF3 | UCOS16;
+            break;
+        default:
+            return ERR_CONFIG_ILLEGAL;
+        }
+    UCA0BR0 = UCBR0_val & 0x00ff;
+    UCA0BR1 = (UCBR0_val & 0xff00) >> 8;
 
     // Запустить таймер.
     UCA0CTL1 &= ~UCSWRST;
-    IE2 |= UCA0TXIE;
+    // IE2 |= UCA0TXIE;
+    return ERR_OK;
 }
 
 unsigned char
