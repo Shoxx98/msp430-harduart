@@ -6,6 +6,7 @@
     "dependencies":
     {
         "errors" : "0.0.1",
-        "baud_rates" : "0.0.1"
+        "baud_rates" : "0.0.1",
+        "watchdog" : "0.0.1"
     }
 }

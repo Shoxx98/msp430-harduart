@@ -25,11 +25,10 @@
  * http://gpio.kaltpost.de
  ******************************************************************************/
 
-#include <legacymsp430.h>
 #include <msp430.h>
 #include <stdint.h>
+#include <watchdog.h>
 
-#include "error.h"
 #include "hard_uart.h"
 
 /**
@@ -126,16 +125,20 @@ hard_uart_init (enum baud_rates br)
 unsigned char
 hard_uart_getc ()
 {
-    while (!(IFG2 & UCA0RXIFG))
-        ; // USCI_A0 RX buffer ready?
+    _Bool wd_active = wd_is_active ();
+    while (!(IFG2 & UCA0RXIFG)) // USCI_A0 RX buffer ready?
+        if (wd_active)
+            wd_reset_timer ();
     return UCA0RXBUF;
 }
 
 void
 hard_uart_putc (unsigned char c)
 {
-    while (!(IFG2 & UCA0TXIFG))
-        ;          // USCI_A0 TX buffer ready?
+    _Bool wd_active = wd_is_active ();
+    while (!(IFG2 & UCA0TXIFG)) // USCI_A0 TX buffer ready?
+        if (wd_active)
+            wd_reset_timer ();
     UCA0TXBUF = c; // TX
 }
 
