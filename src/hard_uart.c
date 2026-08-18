@@ -29,6 +29,7 @@
 #include <stdint.h>
 #include <watchdog.h>
 
+#include "baud_rates.h"
 #include "hard_uart.h"
 
 /**
@@ -52,6 +53,7 @@ hard_uart_init (enum baud_rates br)
         case BAUD_38400:
         case BAUD_56000:
         case BAUD_19200_UCOS:
+        case BAUD_19200:
         case BAUD_230400:
             BCSCTL1 = CALBC1_12MHZ;
             DCOCTL  = CALDCO_12MHZ;
@@ -91,8 +93,12 @@ hard_uart_init (enum baud_rates br)
             UCA0MCTL  = UCBRS1;
             break;
         case BAUD_19200_UCOS:
-            UCBR0_val = 39;
+            UCBR0_val = 40;
             UCA0MCTL  = UCBRF0 | UCOS16;
+            break;
+        case BAUD_19200:
+            UCBR0_val = 631;
+            UCA0MCTL  = 0;
             break;
         case BAUD_115200:
             UCBR0_val = 138;
