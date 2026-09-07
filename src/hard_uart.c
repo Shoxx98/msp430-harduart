@@ -1,3 +1,12 @@
+/**
+ * File              : hard_uart.c
+ * License           : see LICENSE.txt in the root dir. If there is none, it's GPLv3
+ * Author            : Stefan Wendler <sw@kaltpost.de>
+ * Date              : 07.09.2026
+ * Last Modified Date: 07.09.2026
+ * Last Modified By  : Jonas Gilbricht <jonas.g.jobs@gmail.com>
+ * Copyright (c) 2012 Stefan Wendler
+ */
 /*
  * This file is part of the MSP430 hardware UART example.
  *
@@ -131,7 +140,7 @@ hard_uart_init (enum baud_rates br)
 unsigned char
 hard_uart_getc ()
 {
-    _Bool wd_active = wd_is_active ();
+    _Bool wd_active = wd_can_restart_uC ();
     while (!(IFG2 & UCA0RXIFG)) // USCI_A0 RX buffer ready?
         if (wd_active)
             wd_reset_timer ();
@@ -141,7 +150,7 @@ hard_uart_getc ()
 void
 hard_uart_putc (unsigned char c)
 {
-    _Bool wd_active = wd_is_active ();
+    _Bool wd_active = wd_can_restart_uC ();
     while (!(IFG2 & UCA0TXIFG)) // USCI_A0 TX buffer ready?
         if (wd_active)
             wd_reset_timer ();
