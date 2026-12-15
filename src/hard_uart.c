@@ -1,9 +1,9 @@
 /**
  * File              : hard_uart.c
- * License           : see LICENSE.txt in the root dir. If there is none, it's GPLv3
+ * License           : see license below
  * Author            : Stefan Wendler <sw@kaltpost.de>
  * Date              : 07.09.2026
- * Last Modified Date: 07.09.2026
+ * Last Modified Date: 15.12.2026
  * Last Modified By  : Jonas Gilbricht <jonas.g.jobs@gmail.com>
  * Copyright (c) 2012 Stefan Wendler
  */
